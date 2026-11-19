@@ -1,6 +1,7 @@
 import pytest
 
 from sarashina_arxiv_mcp import paper
+from sarashina_arxiv_mcp.layout import Block
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +25,11 @@ def fake_paper(tmp_path, monkeypatch):
     monkeypatch.setattr(
         paper, "download_pdf", lambda url: (tmp_path / "paper.pdf", "2611.22373.pdf")
     )
-    monkeypatch.setattr(paper, "extract_blocks", lambda path, pages_range=None: pages)
+    monkeypatch.setattr(
+        paper,
+        "read_pages",
+        lambda path, pages_range=None: [[Block(text) for text in page] for page in pages],
+    )
     monkeypatch.setattr(paper, "_pdf_title", lambda path: "HiGAI-Net")
     return pages
 

@@ -2,6 +2,8 @@ import html
 import re
 from dataclasses import dataclass
 
+from .layout import Figure
+
 
 @dataclass
 class Paragraph:
@@ -9,6 +11,7 @@ class Paragraph:
     text: str
     key: str
     translatable: bool
+    figure: Figure | None = None
 
 
 STYLE = """
@@ -45,6 +48,8 @@ color:var(--muted);font-variant-numeric:tabular-nums;user-select:none}
 .para p{margin:0}
 .has-ja .en{margin-top:.4rem}
 .wait{font-size:.75em;color:var(--accent)}
+.fig{margin:.6rem 0 .6rem 2.7rem}
+.fig img{display:block;max-width:100%;height:auto;background:#fff;border-radius:4px}
 body.mode-ja .en,body.mode-ja .frag{display:none}
 body.mode-en .ja,body.mode-en .wait{display:none}
 @media (min-width:56rem){
@@ -111,10 +116,17 @@ def _paragraph(n: int, para: Paragraph, translation: str | None) -> str:
     else:
         japanese = f'<p class="ja">{html.escape(_japanese(translation))}</p>'
         kind, body = "has-ja", japanese + english
-    return (
+    section = (
         f'<section class="para {kind}" id="p{n}" data-n="{n}" data-page="{para.page}">'
         f'<span class="num">¶{n}</span>{body}</section>'
     )
+    if para.figure is None:
+        return section
+    figure = (
+        f'<figure class="fig"><img src="{para.figure.uri}" width="{para.figure.width}"'
+        ' alt=""></figure>'
+    )
+    return figure + section if para.figure.first else section + figure
 
 
 def render_html(

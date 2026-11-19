@@ -1,3 +1,4 @@
+from sarashina_arxiv_mcp.layout import Figure
 from sarashina_arxiv_mcp.render import Paragraph, render_html
 
 
@@ -47,6 +48,22 @@ def test_line_breaks_from_pdf_layout_are_joined():
 
     assert "traffic classification for services now" in page
     assert "通信を分類する AI" in page
+
+
+def test_figure_goes_above_its_caption_and_table_below_its_caption():
+    figure = Figure("data:image/png;base64,AAAA", 300, first=True)
+    table = Figure("data:image/png;base64,BBBB", 200, first=False)
+    page = render(
+        [
+            Paragraph(1, "Fig. 1. A plot of accuracy here.", "a", True, figure),
+            Paragraph(1, "TABLE I Results of every model.", "b", True, table),
+        ],
+        {},
+    )
+
+    fig_img = page.index('src="data:image/png;base64,AAAA" width="300"')
+    table_img = page.index('src="data:image/png;base64,BBBB" width="200"')
+    assert fig_img < page.index('id="p1"') < page.index('id="p2"') < table_img
 
 
 def test_finished_page_has_no_pending_button():

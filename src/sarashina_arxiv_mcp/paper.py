@@ -12,12 +12,12 @@ from sarashina_client.pdftranslate import (
     MIN_INTERVAL,
     Translator,
     download_pdf,
-    extract_blocks,
     parse_pages,
     split_text,
 )
 from sarashina_client.rag import EMBED_MAX_CALLS, retrieve
 
+from .layout import read_pages
 from .render import Paragraph, render_html
 
 OUT_DIR = Path("/tmp")
@@ -135,19 +135,21 @@ def prepare(paper_id: str, pages: str | None) -> PaperJob:
     pages_range = parse_pages(pages) if pages else None
     start = pages_range[0] if pages_range else 1
     paragraphs = []
-    for offset, page in enumerate(extract_blocks(local, pages_range)):
+    for offset, page in enumerate(read_pages(local, pages_range)):
         for block in page:
-            for chunk in split_text(block):
-                chunk = chunk.strip()
-                if chunk:
-                    paragraphs.append(
-                        Paragraph(
-                            start + offset,
-                            chunk,
-                            cache.text_hash(chunk),
-                            needs_translation(chunk),
-                        )
+            chunks = [c.strip() for c in split_text(block.text) if c.strip()]
+            for index, chunk in enumerate(chunks):
+                # A figure sits above its caption, a table below its caption.
+                edge = 0 if block.figure is None or block.figure.first else len(chunks) - 1
+                paragraphs.append(
+                    Paragraph(
+                        start + offset,
+                        chunk,
+                        cache.text_hash(chunk),
+                        needs_translation(chunk),
+                        block.figure if index == edge else None,
                     )
+                )
     if not paragraphs:
         raise RuntimeError("PDF からテキストを取り出せませんでした（スキャン PDF は OCR が必要です）")
     dockey = cache.doc_key(url)
