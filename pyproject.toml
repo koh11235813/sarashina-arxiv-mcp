@@ -1,0 +1,28 @@
+[project]
+name = "sarashina-arxiv-mcp"
+version = "0.1.0"
+description = "MCP server that exposes sarashina-arxiv-rag to the DeepSeek harness (dsh)"
+requires-python = ">=3.14"
+dependencies = [
+    "mcp>=2.3",
+    "python-dotenv>=1.0",
+    "sarashina-client",
+]
+
+[project.scripts]
+sarashina-arxiv-mcp = "sarashina_arxiv_mcp.server:main"
+
+[tool.uv.sources]
+sarashina-client = { path = "../sarashina-arxiv-rag", editable = true }
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
