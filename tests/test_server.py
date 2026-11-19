@@ -24,7 +24,7 @@ def test_translate_paper_returns_the_link_that_opens_the_right_pane(
     text = server.translate_paper("https://arxiv.org/abs/2611.22373")
 
     assert f"[arxiv.2611.22373.html](<{isolated / 'arxiv.2611.22373.html'}>)" in text
-    assert "翻訳対象 2、翻訳済み 0" in text
+    assert "段落: 4（翻訳対象 2、翻訳済み 0）、数式 0" in text
     assert (isolated / "arxiv.2611.22373.html").exists()
 
 

@@ -17,6 +17,7 @@ from sarashina_client.pdftranslate import (
 )
 from sarashina_client.rag import EMBED_MAX_CALLS, retrieve
 
+from .arxiv_html import fetch as fetch_equations
 from .layout import read_pages
 from .render import Paragraph, render_html
 
@@ -135,8 +136,12 @@ def prepare(paper_id: str, pages: str | None) -> PaperJob:
     pages_range = parse_pages(pages) if pages else None
     start = pages_range[0] if pages_range else 1
     paragraphs = []
-    for offset, page in enumerate(read_pages(local, pages_range)):
+    for offset, page in enumerate(read_pages(local, pages_range, fetch_equations(paper_id))):
         for block in page:
+            if not block.text:
+                # A display equation: shown once, never translated.
+                paragraphs.append(Paragraph(start + offset, "", "", False, block.figure))
+                continue
             chunks = [c.strip() for c in split_text(block.text) if c.strip()]
             for index, chunk in enumerate(chunks):
                 # A figure sits above its caption, a table below its caption.

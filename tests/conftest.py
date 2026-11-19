@@ -12,6 +12,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(paper, "JOBS", {})
     monkeypatch.setattr(paper, "INDEXES", {})
     monkeypatch.setattr(paper, "_translator", None)
+    monkeypatch.setattr(paper, "fetch_equations", lambda paper_id: [])
     return tmp_path
 
 
@@ -28,7 +29,7 @@ def fake_paper(tmp_path, monkeypatch):
     monkeypatch.setattr(
         paper,
         "read_pages",
-        lambda path, pages_range=None: [[Block(text) for text in page] for page in pages],
+        lambda path, pages_range=None, equations=(): [[Block(text) for text in page] for page in pages],
     )
     monkeypatch.setattr(paper, "_pdf_title", lambda path: "HiGAI-Net")
     return pages

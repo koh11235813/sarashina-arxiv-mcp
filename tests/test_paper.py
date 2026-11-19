@@ -2,6 +2,7 @@ import pytest
 from sarashina_client import cache
 
 from sarashina_arxiv_mcp import paper
+from sarashina_arxiv_mcp.layout import Block, Figure
 
 
 @pytest.mark.parametrize(
@@ -119,3 +120,18 @@ def test_translate_spaces_every_direction_through_one_translator(monkeypatch):
 
     assert len(created) == 1
     assert sent == [("en", "ja", 5), ("ja", "en", 4800), ("ja", "en", 1200)]
+
+
+def test_equations_from_the_layout_enter_the_page_but_not_the_translation(
+    fake_paper, fake_translate, monkeypatch
+):
+    equation = Figure("", 0, True, [("<math><mi>E</mi></math>", "(1)")])
+    pages = [[Block("Energy is defined below for every particle."), Block("", equation)]]
+    monkeypatch.setattr(paper, "read_pages", lambda path, pages_range=None, equations=(): pages)
+
+    job = paper.prepare("2611.22373", None)
+    paper.run(job, "key")
+
+    assert job.progress() == (1, 1)
+    assert fake_translate == ["Energy is defined below for every particle."]
+    assert "<math><mi>E</mi></math>" in job.path.read_text(encoding="utf-8")

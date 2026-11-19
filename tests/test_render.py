@@ -69,3 +69,20 @@ def test_figure_goes_above_its_caption_and_table_below_its_caption():
 def test_finished_page_has_no_pending_button():
     page = render([Paragraph(1, "We study traffic here.", "a", True)], {"a": "訳"}, "done")
     assert 'id="to-pending"' not in page
+
+
+def test_equation_is_shown_once_unnumbered_and_untranslated():
+    equation = Figure("", 0, True, [("<math><mi>x</mi></math>", "(1)")])
+    page = render(
+        [
+            Paragraph(1, "We define the quantity below.", "a", True),
+            Paragraph(1, "", "", False, equation),
+            Paragraph(1, "where x is the input.", "b", True),
+        ],
+        {"a": "次の量を定義する。", "b": "x は入力である。"},
+    )
+
+    assert page.count("<math><mi>x</mi></math>") == 1
+    assert '<div class="eq"><math><mi>x</mi></math><span class="eqno">(1)</span></div>' in page
+    assert 'id="p2" data-n="2"' in page and 'id="p3"' not in page
+    assert 'max="2"' in page

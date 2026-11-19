@@ -50,6 +50,9 @@ color:var(--muted);font-variant-numeric:tabular-nums;user-select:none}
 .wait{font-size:.75em;color:var(--accent)}
 .fig{margin:.6rem 0 .6rem 2.7rem}
 .fig img{display:block;max-width:100%;height:auto;background:#fff;border-radius:4px}
+.eq{display:flex;align-items:center;gap:1rem;margin:.3rem 0 .3rem 2.7rem}
+.eq math{flex:1 1 auto;min-width:0;font-size:1.1em;padding:.25rem 0;overflow-x:auto;overflow-y:hidden}
+.eqno{flex:none;color:var(--muted);font-size:.85em}
 body.mode-ja .en,body.mode-ja .frag{display:none}
 body.mode-en .ja,body.mode-en .wait{display:none}
 @media (min-width:56rem){
@@ -122,11 +125,18 @@ def _paragraph(n: int, para: Paragraph, translation: str | None) -> str:
     )
     if para.figure is None:
         return section
-    figure = (
-        f'<figure class="fig"><img src="{para.figure.uri}" width="{para.figure.width}"'
-        ' alt=""></figure>'
-    )
+    figure = _insert(para.figure)
     return figure + section if para.figure.first else section + figure
+
+
+def _insert(figure: Figure) -> str:
+    """A figure, table or equation, shown once in every view: none is translated."""
+    if figure.equations:
+        return "".join(
+            f'<div class="eq">{mathml}<span class="eqno">{html.escape(label)}</span></div>'
+            for mathml, label in figure.equations
+        )
+    return f'<figure class="fig"><img src="{figure.uri}" width="{figure.width}" alt=""></figure>'
 
 
 def render_html(
@@ -139,11 +149,15 @@ def render_html(
     status: str,
     state: str,
 ) -> str:
-    rows, page = [], None
-    for n, para in enumerate(paragraphs, start=1):
+    rows, page, n = [], None, 0
+    for para in paragraphs:
         if para.page != page:
             page = para.page
             rows.append(f'<div class="page" id="page-{page}">p.{page}</div>')
+        if not para.text:
+            rows.append(_insert(para.figure))
+            continue
+        n += 1
         rows.append(_paragraph(n, para, translations.get(para.key)))
     has_pending = any(
         p.translatable and p.key not in translations for p in paragraphs
@@ -165,7 +179,7 @@ def render_html(
         '<nav hidden><button type="button" data-mode="both" aria-pressed="true">対訳</button>'
         '<button type="button" data-mode="ja" aria-pressed="false">日本語</button>'
         '<button type="button" data-mode="en" aria-pressed="false">English</button>'
-        f'<label>¶ <input id="jump" type="number" min="1" max="{len(paragraphs)}"'
+        f'<label>¶ <input id="jump" type="number" min="1" max="{n}"'
         ' placeholder="番号"></label>'
         f'{pending_button}<span id="here"></span></nav>\n</header>\n'
         "<main>\n" + "\n".join(rows) + "\n</main>\n"

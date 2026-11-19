@@ -80,10 +80,12 @@ def translate_paper(paper: PaperArg, pages: PagesArg = None) -> str:
     )
     if started and done == total:
         head = "すべての段落がキャッシュ済みだったので、翻訳済みのページを書き出しました。"
+    texts = sum(1 for p in job.paragraphs if p.text)
+    equations = sum(len(p.figure.equations) for p in job.paragraphs if not p.text and p.figure)
     return (
         f"{head}\n"
         f"- 論文: {job.title}\n"
-        f"- 段落: {len(job.paragraphs)}（翻訳対象 {total}、翻訳済み {done}）\n"
+        f"- 段落: {texts}（翻訳対象 {total}、翻訳済み {done}）、数式 {equations}（訳さずに表示）\n"
         f"- 状態: {job.status()}\n"
         "- HTML は 1 分後に一度、その後は 5 分ごとと完了時に書き直されます。進捗は paper_status で確認できます。\n"
         "完了を待たずに、今すぐ返答して次のリンクをそのまま書いてください（クリックすると右ペインで開き、訳は自動で埋まっていきます）:\n"
