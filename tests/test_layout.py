@@ -87,6 +87,32 @@ def test_paper_that_captions_tables_below_gets_the_table_above_the_caption(tmp_p
     assert len(blocks) == 2
 
 
+def test_stacked_tables_captioned_below_each_keep_their_own_table(tmp_path):
+    # Table 1's caption has Table 2 right under it, as on page 7 of BERT; only the
+    # paper's convention, learnt from Table 2, says Table 1's table is above it.
+    def table(page, y, number):
+        page.draw_line((150, y), (450, y))
+        page.insert_text((160, y + 20), f"Model {number}", fontsize=9)
+        page.insert_text((400, y + 20), "0.95", fontsize=9)
+        page.draw_line((150, y + 40), (450, y + 40))
+        page.insert_textbox(
+            pymupdf.Rect(72, y + 50, 540, y + 70),
+            f"Table {number}: Accuracy of each model on benchmark {number}.",
+            fontsize=10,
+        )
+
+    def draw(page):
+        table(page, 60, 1)
+        table(page, 135, 2)
+        page.insert_textbox(pymupdf.Rect(72, 240, 540, 290), PROSE, fontsize=10)
+
+    [blocks] = layout.read_pages(make_pdf(tmp_path / "stacked.pdf", draw))
+
+    captions = [b for b in blocks if b.text.startswith("Table")]
+    assert [b.figure.first for b in captions] == [True, True]
+    assert not any(t.startswith("Model") for t in texts(blocks))
+
+
 def test_body_text_that_mentions_a_figure_is_not_a_caption(tmp_path):
     def draw(page):
         page.insert_textbox(
