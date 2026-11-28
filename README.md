@@ -1,6 +1,33 @@
 # sarashina-arxiv-mcp
 
-[sarashina-arxiv-rag](../sarashina-arxiv-rag)（`sarashina_client`）を DeepSeek harness（dsh）の tool として使えるようにする stdio の MCP サーバー。sarashina-arxiv-rag のコードは変更せず、path 依存で import して使う。
+[sarashina-arxiv-rag](https://github.com/terasakisatoshi/sarashina-arxiv-rag)（`sarashina_client`）を DeepSeek harness（dsh）の tool として使えるようにする stdio の MCP サーバー。sarashina-arxiv-rag のコードは変更せず、path 依存で import して使う。
+
+このプロジェクトは terasakisatoshi 氏の [sarashina-arxiv-rag](https://github.com/terasakisatoshi/sarashina-arxiv-rag) をインスパイア元として作ったもので、翻訳・索引のエンジン（`sarashina_client`）も上流リポジトリのものをそのまま使っている。
+
+## セットアップ
+
+Python 3.14+ と [uv](https://docs.astral.sh/uv/) を使う。上流の sarashina-arxiv-rag をこのリポジトリの隣に clone してから `uv sync` する（`pyproject.toml` の path 依存が `../sarashina-arxiv-rag` を指す）:
+
+```sh
+git clone https://github.com/terasakisatoshi/sarashina-arxiv-rag.git
+git clone https://github.com/koh11235813/sarashina-arxiv-mcp.git
+cd sarashina-arxiv-mcp
+uv sync
+```
+
+`SARASHINA_API_KEY`（https://chat.sarashina.ai/dashboard/api-keys で発行）をプロジェクト直下の `.env` に置く。サーバーは cwd の `.env` を読むので、dsh からは MCP entry の `cwd` をこのディレクトリに向ける。すでに `.env` がある場合は上書きしない:
+
+```sh
+[ -f .env ] || echo 'SARASHINA_API_KEY=your_api_key_here' > .env
+```
+
+## skill
+
+`skills/sarashina-arxiv-rag/` に、dsh がこの MCP を使うときの手順書（SKILL.md）とその evals が入っている。`~/.agents/skills/` に symlink すると dsh の skill として読まれる:
+
+```sh
+ln -sfn "$PWD/skills/sarashina-arxiv-rag" ~/.agents/skills/sarashina-arxiv-rag
+```
 
 ## tools
 

@@ -1,0 +1,19 @@
+{
+  "skill_name": "sarashina-arxiv-rag",
+  "evals": [
+    {
+      "id": 0,
+      "name": "read-and-rag",
+      "prompt": "https://arxiv.org/abs/1706.03762 の1〜3ページ、sarashinaで右ペインで読めるようにして。RAGも構築しておいて",
+      "expected_output": "Replies promptly with the exact Markdown link [arxiv.1706.03762.html](</tmp/arxiv.1706.03762.html>), explains the translation continues in the background and the page fills itself, reports the RAG index status (ETA while building, then a short summary with page citations once ready), and does not block on translation completion.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "question-only",
+      "prompt": "2611.24738 ってどんな論文？ 特に工夫してる点を教えて",
+      "expected_output": "Answers in Japanese about Jeveration (single-forward-pass typed decisions, shared random state for global coherence, LoRA on a frozen VLM, one checkpoint across tasks) with at least two page citations like p.2, without requiring a fresh translation and without claiming it cannot access the paper.",
+      "files": []
+    }
+  ]
+}
