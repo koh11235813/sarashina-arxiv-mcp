@@ -1,6 +1,6 @@
 # sarashina-arxiv-mcp
 
-[sarashina-arxiv-rag](https://github.com/terasakisatoshi/sarashina-arxiv-rag)（`sarashina_client`）を DeepSeek harness（dsh）の tool として使えるようにする stdio の MCP サーバー。sarashina-arxiv-rag のコードは変更せず、path 依存で import して使う。
+[sarashina-arxiv-rag](https://github.com/terasakisatoshi/sarashina-arxiv-rag)（`sarashina_client`）を [DeepSeek harness (dsh)](https://github.com/deepseek-ai/deepseek-harness)の tool として使えるようにする stdio の MCP サーバー。sarashina-arxiv-rag のコードは変更せず、path 依存で import して使う。
 
 このプロジェクトは terasakisatoshi 氏の [sarashina-arxiv-rag](https://github.com/terasakisatoshi/sarashina-arxiv-rag) をインスパイア元として作ったもので、翻訳・索引のエンジン（`sarashina_client`）も上流リポジトリのものをそのまま使っている。
 
