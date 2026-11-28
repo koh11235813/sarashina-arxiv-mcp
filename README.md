@@ -4,6 +4,8 @@
 
 このプロジェクトは terasakisatoshi 氏の [sarashina-arxiv-rag](https://github.com/terasakisatoshi/sarashina-arxiv-rag) をインスパイア元として作ったもので、翻訳・索引のエンジン（`sarashina_client`）も上流リポジトリのものをそのまま使っている。
 
+![dsh の右ペインに表示した日英対訳ページと、RAG による要約の例](docs/screenshot.png)
+
 ## セットアップ
 
 Python 3.14+ と [uv](https://docs.astral.sh/uv/) を使う。上流の sarashina-arxiv-rag をこのリポジトリの隣に clone してから `uv sync` する（`pyproject.toml` の path 依存が `../sarashina-arxiv-rag` を指す）:
