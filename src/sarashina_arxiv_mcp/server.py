@@ -63,7 +63,7 @@ def translate_paper(paper: PaperArg, pages: PagesArg = None) -> str:
     """Translate an arXiv paper from English to Japanese paragraph by paragraph into a
     bilingual HTML page at /tmp/arxiv.<id>.html (Japanese and English side by side, with
     toggles), which the user reads in dsh's right pane. Returns within seconds while the
-    translation continues in the background at about 10 s per paragraph; translations are
+    translation continues in the background at about 2 s per paragraph; translations are
     cached, so calling it again after an error or restart resumes where it stopped.
     Figure labels, table cells and other fragments under four words stay in English.
     Do not wait, sleep or poll for the translation to finish: reply to the user at once
@@ -152,8 +152,8 @@ def translate_text(
     target_lang: Literal["en", "ja"] = "ja",
 ) -> str:
     """Translate text between English and Japanese with the Sarashina translation API.
-    It shares a limit of 6 requests per minute with translate_paper, so it can wait about
-    10 s per 4,800 characters while a paper is being translated."""
+    It shares a limit of 30 requests per minute with translate_paper, so it can wait about
+    2 s per 4,800 characters while a paper is being translated."""
     with _reported():
         return papers.translate(_api_key(), text, source_lang, target_lang)
 

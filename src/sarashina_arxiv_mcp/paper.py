@@ -22,8 +22,8 @@ from .layout import read_pages
 from .render import Paragraph, render_html
 
 OUT_DIR = Path("/tmp")
-# Blocks with fewer words are figure labels, table cells and headings; at
-# 6 requests/minute they would cost more than half of a paper's translation time.
+# Blocks with fewer words are figure labels, table cells and headings; each of them
+# costs one translate call, which together would be over half of a paper's calls.
 MIN_WORDS = 4
 FIRST_REFRESH = 60.0
 REFRESH = 300.0
@@ -60,7 +60,7 @@ _translate_lock = threading.Lock()
 
 
 def translate(api_key: str, text: str, source: str, target: str) -> str:
-    """Translate through one Translator so every caller shares its 6 RPM spacing."""
+    """Translate through one Translator so every caller shares its 30 RPM (2 s) spacing."""
     global _translator
     parts = []
     for chunk in split_text(text):
